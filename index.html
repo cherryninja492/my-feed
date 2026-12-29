@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><title>My Feed</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#231b2b"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;height:100%;background:#231b2b;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}*{box-sizing:border-box}
+body{margin:0;height:100%;position:relative;background:#231b2b;color:#f5ebe6;font:16px/1.4 "Public Sans",system-ui,sans-serif}
+[hidden]{display:none!important}iframe{display:block;width:100%;height:100%;border:0;background:#231b2b}
+section{position:absolute;inset:0;background:#231b2b;padding:28px 18px;max-width:560px;margin:auto;display:grid;gap:14px;align-content:start;overflow-y:auto}
+h1{font-size:25px;line-height:1.15;margin:0}p{margin:0}.so{color:#c0b1c1;font-size:14px}label{font-weight:600}
+input{width:100%;height:48px;background:#30263b;color:inherit;border:0;border-bottom:2px solid #c0b1c1;border-radius:0;padding:0 12px;font:inherit}input:focus{outline:0;border-color:#f0a58f}
+button,a.b{display:grid;place-items:center;width:100%;min-height:52px;border:0;border-radius:0;background:#f0a58f;color:#231b2b;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.alt{background:none!important;color:#f5ebe6!important;border:1px solid #c0b1c1!important}
+:focus-visible{outline:3px solid #f5ebe6;outline-offset:-3px}#err{color:#f0a58f}
+</style></head><body>
+<div id="view" style="height:100%"></div>
+<section id="setup" hidden><h1>Connect My Feed</h1><p>Paste your Google Apps Script web app link. You only need to do this once.</p>
+<form id="form" style="display:grid;gap:14px" novalidate><label for="link">Web app link</label><input id="link" type="url" placeholder="https://script.google.com/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="err" role="alert"></p><button>Connect</button></form>
+<p class="so">The link is kept on this device only.</p></section>
+<section id="stuck" hidden><h1>Your feed didn’t open</h1><p>Usually Google needs you to sign in again. Open your feed in Chrome, sign in, then come back and try again.</p>
+<a class="b" id="direct" target="_blank" rel="noopener">Open in Chrome</a><button id="again" class="alt">Try again</button><button id="change" class="alt">Change the link</button></section>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='my-feed-link',GOOD=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|a\/[\w.-]+\/macros|macros)\/(u\/\d+\/)?s\/[\w-]+\/exec$/;
+let link='',frame,timer;try{link=localStorage.getItem(KEY)||''}catch{}
+function only(id){for(const s of['setup','stuck'])$(s).hidden=s!==id}
+function open(){
+ only('');clearTimeout(timer);frame=document.createElement('iframe');frame.title='My Feed';
+ frame.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.src=link;$('view').replaceChildren(frame);
+ timer=setTimeout(()=>{$('direct').href=link;only('stuck')},20000);          // the feed says hello when it opens; Google's sign-in page can't
+}
+addEventListener('message',e=>{if(e.data==='my-feed-ready'&&/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)){clearTimeout(timer);only('')}});
+$('form').onsubmit=e=>{e.preventDefault();const v=$('link').value.trim().split(/[?#]/)[0];
+ if(!GOOD.test(v))return $('err').textContent=/\/dev$/.test(v)?'That’s the test link. Use the one that ends in /exec.':'That doesn’t look right. It starts with https://script.google.com and ends in /exec.';
+ link=v;try{localStorage.setItem(KEY,v)}catch{}$('err').textContent='';open()};
+$('again').onclick=open;$('change').onclick=()=>{$('link').value=link;only('setup')};
+if(GOOD.test(link))open();else only('setup');
+}
+</script></body></html>
