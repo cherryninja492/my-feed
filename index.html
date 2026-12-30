@@ -31,6 +31,8 @@ function open(){
  timer=setTimeout(()=>{$('direct').href=link;only('stuck')},20000);          // the feed says hello when it opens; Google's sign-in page can't
 }
 addEventListener('message',e=>{if(e.data==='my-feed-ready'&&/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)){clearTimeout(timer);only('')}});
+// A video going full screen turns the phone sideways, even with auto-rotate off. Leaving full screen turns it back.
+document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement)screen.orientation.lock('landscape').catch(()=>{});else screen.orientation.unlock()}catch{}});
 $('form').onsubmit=e=>{e.preventDefault();const v=$('link').value.trim().split(/[?#]/)[0];
  if(!GOOD.test(v))return $('err').textContent=/\/dev$/.test(v)?'That’s the test link. Use the one that ends in /exec.':'That doesn’t look right. It starts with https://script.google.com and ends in /exec.';
  link=v;try{localStorage.setItem(KEY,v)}catch{}$('err').textContent='';open()};
