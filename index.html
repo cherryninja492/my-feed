@@ -71,7 +71,7 @@ function boot(){
  only('');const f=document.createElement('iframe');f.title='My Feed';f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.allowFullscreen=true;$('app').replaceChildren(f);
  const w=win=f.contentWindow,d=f.contentDocument;d.open();
  w.google={script:{run:run(),history:{push:s=>history.pushState(s,''),setChangeHandler:fn=>w.addEventListener('popstate',e=>fn({state:e.state}))}}};
- w.history.pushState=(s,t)=>history.pushState(s,t||'');                     // the phone's Back button belongs to this page, which passes it on
+ history.replaceState(null,'');w.history.pushState=(s,t)=>history.pushState(s,t||'');w.history.replaceState=(s,t)=>history.replaceState(s,t||'');                     // the phone's Back button belongs to this page, which passes it on
  w.addEventListener('pointerdown',()=>{touched=true},{capture:true,passive:true});
  d.write(page.html.replace(/<link[^>]+fonts\.googleapis\.com[^>]*>/g,()=>'<style>'+$('fonts').textContent+'</style>'));d.close();go();
 }
